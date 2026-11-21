@@ -3,7 +3,6 @@ package monitor
 import (
 	"fmt"
 	"net/http"
-	"net/url"
 	"sort"
 	"strings"
 	"sync"
@@ -39,15 +38,14 @@ type PageViews struct {
 	sync.Mutex
 	urlCounts           map[string]int64
 	registeredEndpoints map[string]struct{}
-	escapeMessageToUrl  bool
 }
 
-// NewPageViews creates new PageViews.
-func NewPageViews(escapeMessageToUrl bool, registeredEndpoints map[string]struct{}) *PageViews {
+// NewPageViews creates new PageViews. Messages are passed to MessageSender as
+// plain text; encoding them for transport is the sender's job.
+func NewPageViews(registeredEndpoints map[string]struct{}) *PageViews {
 	return &PageViews{
 		urlCounts:           map[string]int64{},
 		registeredEndpoints: registeredEndpoints,
-		escapeMessageToUrl:  escapeMessageToUrl,
 	}
 }
 
@@ -80,9 +78,6 @@ func (pv *PageViews) PublishViews(period time.Duration, messenger MessageSender)
 		if len(pv.urlCounts) == 0 && noViewsInPeriods >= MaxRetriesWithoutMessage {
 			msg := fmt.Sprintf("[Info] No page views since %s.",
 				lastUpdate.Format("2006-01-02 15:04:05"))
-			if pv.escapeMessageToUrl {
-				msg = url.QueryEscape(msg)
-			}
 			messenger.SendMessage(msg)
 			lastUpdate = time.Now()
 			noViewsInPeriods = 0
@@ -90,9 +85,6 @@ func (pv *PageViews) PublishViews(period time.Duration, messenger MessageSender)
 		}
 		msg := fmt.Sprintf("[Info] Page views since [%s]:\n%s",
 			lastUpdate.Format("2006-01-02 15:04:05"), pv.toString())
-		if pv.escapeMessageToUrl {
-			msg = url.QueryEscape(msg)
-		}
 		messenger.SendMessage(msg)
 		pv.urlCounts = map[string]int64{}
 		lastUpdate = time.Now()

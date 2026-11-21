@@ -40,7 +40,7 @@ func main() {
 	}
 
 	registeredEndpoints := make(map[string]struct{}) // To be updated during endpoint registration
-	pageViews := monitor.NewPageViews(config.UseTelegram2FA, registeredEndpoints)
+	pageViews := monitor.NewPageViews(registeredEndpoints)
 	go pageViews.PublishViews(config.PublishViewsAfter, monitoringMsgSender)
 
 	userAuth := auth.UserAuth{
