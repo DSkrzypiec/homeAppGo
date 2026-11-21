@@ -92,7 +92,7 @@ func (ua UserAuth) IsJwtTokenValid(jwtString string) (TokenStatus, error) {
 	})
 	if err != nil {
 		log.Error().Err(err).Str("jwt", jwtString).
-			Msgf("[%s] cannot parse given JWT")
+			Msgf("[%s] cannot parse given JWT", authUserPrefix)
 		return TokenStatus{}, err
 	}
 
