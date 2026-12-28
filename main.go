@@ -138,7 +138,21 @@ func (er *EndpointRegister) register(path string, handler func(http.ResponseWrit
 	er.RegisteredEndpoints[path] = struct{}{}
 
 	// PageViews statistics should be included for every endpoint
-	http.HandleFunc(path, er.PageViews.Listen(handler))
+	http.HandleFunc(path, securityHeaders(er.PageViews.Listen(handler)))
+}
+
+// securityHeaders sets baseline response security headers on every endpoint.
+// HSTS tells browsers to only ever reach the app over HTTPS (mitigating
+// SSL-strip downgrade); nosniff stops content-type sniffing of files served
+// from /documentFile and /bookFile; X-Frame-Options prevents clickjacking.
+func securityHeaders(next func(http.ResponseWriter, *http.Request)) func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		next(w, r)
+	}
 }
 
 func (er *EndpointRegister) registerWithAuth(path string, handler func(http.ResponseWriter, *http.Request)) {

@@ -62,8 +62,11 @@ func (hm *HandlerManager) Login(w http.ResponseWriter, r *http.Request) {
 	sessCookie := &http.Cookie{
 		Name:     SessCookieName,
 		Value:    userJwt,
+		Path:     "/",
 		Expires:  time.Now().Add(SessCookieExpMinutes * time.Minute),
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 	}
 	http.SetCookie(w, sessCookie)
 	log.Info().Str("username", name).Dur("duration", time.Since(startTs)).
@@ -168,7 +171,10 @@ func expiredSessionCookie() *http.Cookie {
 	return &http.Cookie{
 		Name:     SessCookieName,
 		Value:    "",
+		Path:     "/",
 		Expires:  time.Unix(0, 0),
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 	}
 }

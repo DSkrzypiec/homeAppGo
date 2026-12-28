@@ -162,7 +162,11 @@ func (ua UserAuth) Check2FA(username string) (bool, error) {
 func (ua UserAuth) prepJwtString(userId int) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"userId": userId,
-		"exp":    time.Now().UTC().Add(time.Duration(ua.JwtExpMinutes) * time.Minute).UnixMilli(),
+		// exp MUST be in seconds since the epoch (RFC 7519). The previous
+		// version used UnixMilli(), which put exp ~1000x into the future, so
+		// the jwt library never treated tokens as expired and the configured
+		// session timeout was not enforced.
+		"exp": time.Now().UTC().Add(time.Duration(ua.JwtExpMinutes) * time.Minute).Unix(),
 	})
 
 	tokenString, err := token.SignedString(ua.JwtSigningKey)
