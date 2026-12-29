@@ -67,7 +67,9 @@ func (h *Home) HomeSummaryView(w http.ResponseWriter, r *http.Request) {
 	}
 
 	summary := HomeSummary{
-		SessionExpUnix:           tokenStatus.TokenExpUnix,
+		// TokenExpUnix is the JWT exp claim in seconds; the template/JS timer
+		// compares it against Date.now(), so it must be in milliseconds.
+		SessionExpUnix:           tokenStatus.TokenExpUnix * 1000,
 		ColdWaterWeeklyAvg:       fmt.Sprintf("%.2f", dbSummary.ColdWaterWeeklyAvg),
 		HotWaterWeeklyAvg:        fmt.Sprintf("%.2f", dbSummary.HotWaterWeeklyAvg),
 		EnergyWeeklyAvg:          fmt.Sprintf("%.2f", dbSummary.EnergyWeeklyAvg),

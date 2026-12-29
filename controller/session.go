@@ -57,6 +57,8 @@ func (s *Session) ProlongHandler(w http.ResponseWriter, r *http.Request) {
 		Value:    regeneratedJwt,
 		Expires:  time.Now().Add(auth.SessCookieExpMinutes * time.Minute),
 		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
 	}
 	http.SetCookie(w, regSessCookie)
 
